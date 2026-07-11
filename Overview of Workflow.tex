@@ -1,0 +1,173 @@
+\documentclass{article}
+\usepackage[margin=0.4in, landscape]{geometry} 
+\usepackage{tikz}
+\usepackage[active,tightpage]{preview}
+\usetikzlibrary{arrows.meta, positioning, shapes.geometric, calc, fit, backgrounds}
+\PreviewEnvironment{tikzpicture}
+\setlength\PreviewBorder{8pt}
+
+\begin{document}
+
+\begin{figure}[htbp]
+\centering
+\begin{tikzpicture}[
+    % Optimized vertical and horizontal spacing to fit within a 0.4in margin
+    node distance=1.35cm and 1.2cm,
+    % Compact process box styling to prevent margin overflow
+    box/.style={
+        rectangle,
+        draw,
+        rounded corners,
+        align=center,
+        minimum width=4.5cm,
+        minimum height=1.6cm,
+        inner sep=6pt,
+        font=\small,
+        thick
+    },
+    % Light academic pastel coloring per structural tier
+    layer1/.style={draw=teal!60, fill=teal!5},       
+    layer2/.style={draw=blue!40, fill=blue!3},       
+    layer3/.style={draw=orange!50, fill=orange!6},   
+    layer4/.style={draw=purple!40, fill=purple!4},   
+    layer5/.style={draw=brown!50, fill=brown!6},     
+    layer6/.style={draw=olive!50, fill=olive!6},     
+    % Parameter metric verification condition blocks
+    condbox/.style={
+        rectangle,
+        draw=black!40,
+        fill=white,
+        rounded corners=3pt,
+        font=\footnotesize\bfseries,
+        inner sep=6pt,
+        align=center
+    },
+    % High-emphasis terminal nodes
+    emphasis/.style={
+        box,
+        line width=1.8pt,
+        fill=gray!12,
+        draw=black!70
+    },
+    % Connector line style configuration
+    arrow/.style={-Latex, ultra thick, draw=black!60},
+    % Bounding enclosure properties
+    groupbox/.style={
+        draw=black!40,
+        dashed,
+        rounded corners,
+        line width=1.2pt,
+        inner sep=22pt
+    }
+]
+
+% =====================================================================
+% PIPELINE LAYOUT
+% =====================================================================
+
+% --- LEVEL 1: PRE-PROCESSING & INITIAL WORKFLOWS (4 Nodes Wide) ---
+\node (input) [box, layer1] at (0,0)
+{\large\textbf{Raw Speech Corpus}\\[4pt]
+Initial Audio Pipeline};
+
+\node (prep) [box, layer1] at (5.7,0) 
+{\large\textbf{Batch Preparation}\\[4pt]
+JSON Conversion};
+
+\node (audit) [box, layer2] at (11.4,0) 
+{\large\textbf{Transcription Auditor}\\[4pt]
+Checks Typos \& Disfluencies};
+
+\node (verify) [box, layer2] at (17.1,0) 
+{\large\textbf{Dialect Verifier}\\[4pt]
+Few-shot Classification};
+
+
+% --- LEVEL 2: RE-CENTERED INTERSECTION LAYER (3 Nodes Wide) ---
+\node (critic) [box, layer3] at (8.55,-3.0) 
+{\large\textbf{Critic Agent}\\[4pt]
+Computes Uncertainty Metrics};
+
+\node (human) [box, layer4] at (1.8,-3.0) 
+{\large\textbf{Human Gate Intercept}\\[4pt]
+Escalates Tasks if $\ge$ Threshold};
+
+\node (human_action) [box, layer4] at (15.3,-3.0) 
+{\large\textbf{Researcher Remediation}\\[4pt]
+Manual Validation Feed};
+
+
+% --- LEVEL 3: ANALYSIS & CRITERIA ASSESSMENT ---
+\node (summary) [box, layer5] at (1.8,-6.0) 
+{\large\textbf{Summariser Agent}\\[4pt]
+Error Percentage Computation};
+
+\node (gate) [box, layer6] at (8.55,-6.0) 
+{\large\textbf{Gate 2 Convergence}\\[4pt]
+Quality Threshold Verification};
+
+
+% --- LEVEL 4: TERMINAL DECISION WORKSPACES ---
+\node (requeue) [emphasis] at (1.8,-12.2) 
+{\large\textbf{Re-Queue Batch Cycle}\\[4pt]
+Prepend Outputs to Prompt};
+
+\node (complete) [emphasis] at (8.55,-12.2) 
+{\large\textbf{Batch Verified / Complete}\\[4pt]
+Final Structured Corpus Export};
+
+
+% =====================================================================
+% STRAIGHT, L-SHAPED, AND U-SHAPED ARROW PATHWAYS
+% =====================================================================
+
+% Level 1 transitions routed from box sides without crossing nodes
+\draw [arrow] (input.south) -- ++(0,-0.55) -| (human.north);
+\draw [arrow] (prep.south) -- ++(0,-0.55) -| (critic.north);
+\draw [arrow] (audit.south) -- ++(0,-0.55) -| (critic.north);
+\draw [arrow] (verify.south) -- ++(0,-0.55) -| (human_action.north);
+
+% Level 2 transitions using direct side connections
+\draw [arrow] (human.east) -- (critic.west);
+\draw [arrow] (human_action.west) -- (critic.east);
+\draw [arrow] (critic.south) -- (gate.north);
+\draw [arrow] (human.south) -- (summary.north);
+
+% Horizontal connection inside Evaluation Level 3
+\draw [arrow] (summary.east) -- (gate.west);
+
+% Side-routed decision paths that avoid condition boxes
+\draw [arrow] (summary.west) -- ++(-1.1,0) |- (requeue.west);
+\draw [arrow] (gate.east) -- ++(1.1,0) |- (complete.east);
+
+% =====================================================================
+% CONDITIONS & DECISION STAGE CONTAINER
+% =====================================================================
+
+% Condition block mapped to the vertex peak of the left outer loop
+\node (cond_requeue) [condbox, xshift=-1.55cm, yshift=0.1cm] at ($(summary.west)!0.5!(requeue.west)$) {
+    IF:\\
+    Batch Error Rate $> \tau$\\
+    AND Iteration $< 3$
+};
+
+% Condition block mapped to the vertex peak of the right outer loop
+\node (cond_complete) [condbox, xshift=1.55cm, yshift=0.1cm] at ($(gate.east)!0.5!(complete.east)$) {
+    ELSE:\\
+    Error Rate $\le \tau$\\
+    OR Iteration $= 3$
+};
+
+% Bounding background box safely wrapping all Terminal Level components
+\begin{scope}[on background layer]
+    \node (decision_group) [groupbox, fit=(requeue) (complete) (cond_requeue) (cond_complete)] {};
+    
+    % Header block positioned seamlessly over top boundary centerline
+    \node[fill=white, draw=black!40, rounded corners=4pt, inner sep=6pt, font=\large\bfseries\sffamily, text=black!90] 
+        at ($(decision_group.north)+(0,-0.28)$) {Decision Stage};
+\end{scope}
+
+\end{tikzpicture}
+\end{figure}
+
+\end{document}
