@@ -12,16 +12,16 @@
 \centering
 \begin{tikzpicture}[
     % Optimized vertical and horizontal spacing to fit within a 0.4in margin
-    node distance=1.35cm and 1.2cm,
+    node distance=1.1cm and 1.0cm,
     % Compact process box styling to prevent margin overflow
     box/.style={
         rectangle,
         draw,
         rounded corners,
         align=center,
-        minimum width=4.5cm,
-        minimum height=1.6cm,
-        inner sep=6pt,
+        minimum width=4.15cm,
+        minimum height=1.45cm,
+        inner sep=5pt,
         font=\small,
         thick
     },
@@ -39,7 +39,7 @@
         fill=white,
         rounded corners=3pt,
         font=\footnotesize\bfseries,
-        inner sep=6pt,
+        inner sep=5pt,
         align=center
     },
     % High-emphasis terminal nodes
@@ -57,7 +57,7 @@
         dashed,
         rounded corners,
         line width=1.2pt,
-        inner sep=22pt
+        inner sep=16pt
     }
 ]
 
@@ -65,54 +65,54 @@
 % PIPELINE LAYOUT
 % =====================================================================
 
-% --- LEVEL 1: PRE-PROCESSING & INITIAL WORKFLOWS (4 Nodes Wide) ---
-\node (input) [box, layer1] at (0,0)
+% --- LEVEL 1: PRE-PROCESSING & INITIAL WORKFLOWS ---
+\node (input) [box, layer1] at (-1.4,0)
 {\large\textbf{Raw Speech Corpus}\\[4pt]
 Initial Audio Pipeline};
 
-\node (prep) [box, layer1] at (5.7,0) 
+\node (prep) [box, layer1] at (4.875,0) 
 {\large\textbf{Batch Preparation}\\[4pt]
 JSON Conversion};
 
-\node (audit) [box, layer2] at (11.4,0) 
+\node (audit) [box, layer2] at (10.875,0) 
 {\large\textbf{Transcription Auditor}\\[4pt]
 Checks Typos \& Disfluencies};
 
-\node (verify) [box, layer2] at (17.1,0) 
-{\large\textbf{Dialect Verifier}\\[4pt]
+\node (verify) [box, layer2] at (16.0,0) 
+{\normalsize\textbf{Dialect Verifier}\\[4pt]
 Few-shot Classification};
 
 
 % --- LEVEL 2: RE-CENTERED INTERSECTION LAYER (3 Nodes Wide) ---
-\node (critic) [box, layer3] at (8.55,-3.0) 
+\node (critic) [box, layer3] at (7.875,-2.65) 
 {\large\textbf{Critic Agent}\\[4pt]
 Computes Uncertainty Metrics};
 
-\node (human) [box, layer4] at (1.8,-3.0) 
+\node (human) [box, layer4] at (-1.4,-2.65) 
 {\large\textbf{Human Gate Intercept}\\[4pt]
-Escalates Tasks if $\ge$ Threshold};
+Escalates Tasks if $\\ge$ Threshold};
 
-\node (human_action) [box, layer4] at (15.3,-3.0) 
-{\large\textbf{Researcher Remediation}\\[4pt]
+\node (human_action) [box, layer4] at (16.0,-2.65) 
+{\normalsize\textbf{Researcher Remediation}\\[4pt]
 Manual Validation Feed};
 
 
 % --- LEVEL 3: ANALYSIS & CRITERIA ASSESSMENT ---
-\node (summary) [box, layer5] at (1.8,-6.0) 
+\node (summary) [box, layer5] at (3.0,-5.3) 
 {\large\textbf{Summariser Agent}\\[4pt]
 Error Percentage Computation};
 
-\node (gate) [box, layer6] at (8.55,-6.0) 
+\node (gate) [box, layer6] at (13.0,-5.3) 
 {\large\textbf{Gate 2 Convergence}\\[4pt]
 Quality Threshold Verification};
 
 
 % --- LEVEL 4: TERMINAL DECISION WORKSPACES ---
-\node (requeue) [emphasis] at (1.8,-12.2) 
+\node (requeue) [emphasis] at (3.0,-9.7) 
 {\large\textbf{Re-Queue Batch Cycle}\\[4pt]
 Prepend Outputs to Prompt};
 
-\node (complete) [emphasis] at (8.55,-12.2) 
+\node (complete) [emphasis] at (13.0,-9.7) 
 {\large\textbf{Batch Verified / Complete}\\[4pt]
 Final Structured Corpus Export};
 
@@ -122,49 +122,52 @@ Final Structured Corpus Export};
 % =====================================================================
 
 % Level 1 transitions routed from box sides without crossing nodes
-\draw [arrow] (input.south) -- ++(0,-0.55) -| (human.north);
-\draw [arrow] (prep.south) -- ++(0,-0.55) -| (critic.north);
-\draw [arrow] (audit.south) -- ++(0,-0.55) -| (critic.north);
-\draw [arrow] (verify.south) -- ++(0,-0.55) -| (human_action.north);
+\draw [arrow] (input.south) -- (human.north);
+\draw [arrow] (prep.south) -- ++(0,-0.4) -| (critic.north);
+\draw [arrow] (audit.south) -- ++(0,-0.4) -| (critic.north);
+\draw [arrow] (verify.south) -- (human_action.north);
 
 % Level 2 transitions using direct side connections
 \draw [arrow] (human.east) -- (critic.west);
 \draw [arrow] (human_action.west) -- (critic.east);
-\draw [arrow] (critic.south) -- (gate.north);
-\draw [arrow] (human.south) -- (summary.north);
+\draw [arrow] (critic.south) -- ++(0,-0.4) -| (gate.north);
+\draw [arrow] (human.south) -- ++(0,-0.4) -| (summary.north);
 
 % Horizontal connection inside Evaluation Level 3
 \draw [arrow] (summary.east) -- (gate.west);
 
-% Side-routed decision paths that avoid condition boxes
-\draw [arrow] (summary.west) -- ++(-1.1,0) |- (requeue.west);
-\draw [arrow] (gate.east) -- ++(1.1,0) |- (complete.east);
+% Decision paths routed cleanly toward their terminal outcomes
+\draw [arrow] (summary.west) -- ++(-1.2,0) |- (requeue.west);
+\draw [arrow] (gate.east) -- ++(1.2,0) |- (complete.east);
 
 % =====================================================================
 % CONDITIONS & DECISION STAGE CONTAINER
 % =====================================================================
 
 % Condition block mapped to the vertex peak of the left outer loop
-\node (cond_requeue) [condbox, xshift=-1.55cm, yshift=0.1cm] at ($(summary.west)!0.5!(requeue.west)$) {
+\node (cond_requeue) [condbox, xshift=-1.3cm, yshift=0cm] at ($(summary.west)!0.5!(requeue.west)$) {
     IF:\\
     Batch Error Rate $> \tau$\\
     AND Iteration $< 3$
 };
 
-% Condition block mapped to the vertex peak of the right outer loop
-\node (cond_complete) [condbox, xshift=1.55cm, yshift=0.1cm] at ($(gate.east)!0.5!(complete.east)$) {
+% Condition block mirrored along the right-side completion path
+\node (cond_complete) [condbox, xshift=1.3cm, yshift=0cm] at ($(gate.east)!0.5!(complete.east)$) {
     ELSE:\\
     Error Rate $\le \tau$\\
     OR Iteration $= 3$
 };
 
 % Bounding background box safely wrapping all Terminal Level components
+\coordinate (decision_right) at (human_action.east |- complete.center);
 \begin{scope}[on background layer]
-    \node (decision_group) [groupbox, fit=(requeue) (complete) (cond_requeue) (cond_complete)] {};
+    \node (decision_group) [groupbox,
+        fit=(requeue) (complete) (cond_requeue) (cond_complete) (decision_right)] {};
     
     % Header block positioned seamlessly over top boundary centerline
-    \node[fill=white, draw=black!40, rounded corners=4pt, inner sep=6pt, font=\large\bfseries\sffamily, text=black!90] 
-        at ($(decision_group.north)+(0,-0.28)$) {Decision Stage};
+    \node[fill=white, draw=black!40, rounded corners=4pt, inner sep=4pt,
+        font=\normalsize\bfseries\sffamily, text=black!90]
+        at ($(decision_group.north)+(0,-0.22)$) {Decision Stage};
 \end{scope}
 
 \end{tikzpicture}
